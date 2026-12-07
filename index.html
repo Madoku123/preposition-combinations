@@ -43,8 +43,8 @@
             <h2>Дасгалын төрлөө сонгоно уу:</h2>
             <div class="mode-buttons">
                 <button class="mode-btn flashcard-mode" onclick="startSession('flashcard')">
-                    <span class="mode-title">0. Flashcards (Хөзөр эргүүлэх)</span>
-                    <span class="mode-desc">Карт дээр дарж эргүүлэн үгээ хурдан сэргээн санах.</span>
+                    <span class="mode-title">0. Flashcards (Premium карт)</span>
+                    <span class="mode-desc">3D эргэлт, дуудлага сонсох, шударч цээжлэх горим.</span>
                 </button>
                 <button class="mode-btn" onclick="startSession('prep')">
                     <span class="mode-title">1. Preposition олох</span>
@@ -63,34 +63,76 @@
             <button class="reset-progress-btn" onclick="resetAllProgress()">Ахицыг тэглэх (Reset)</button>
         </div>
 
-        <!-- Flashcard горим (3D эргэдэг карт) -->
-        <div id="flashcard-screen" class="card hidden">
+        <!-- PREMIUM FLASHCARD ГОРИМ -->
+        <div id="flashcard-screen" class="card premium-panel hidden">
             <div class="quiz-header">
                 <button class="back-btn" onclick="goHome()">← Цэс</button>
-                <span id="fc-counter" class="stats">1 / 15</span>
+                <div class="fc-progress-pill">
+                    <span id="fc-counter">1 / 15</span>
+                </div>
             </div>
 
-            <div class="scene" onclick="flipCard()">
+            <div class="progress-bar thin-bar">
+                <div id="fc-progress-fill"></div>
+            </div>
+
+            <!-- 3D & Swipe Scene -->
+            <div class="scene" id="card-scene">
+                <div class="ambient-glow"></div>
                 <div class="flashcard-3d" id="flashcard-3d">
+                    
                     <!-- Картны урд тал -->
                     <div class="card-face card-front">
-                        <span class="fc-badge">АНГЛИ ХЭЛЛЭГ</span>
-                        <h2 id="fc-word">accustomed to</h2>
-                        <span class="fc-tap-hint">↻ Дарж эргүүлнэ үү</span>
+                        <div class="card-top-bar">
+                            <span class="fc-badge">ENGLISH PHRASE</span>
+                            <button class="audio-btn" onclick="speakWord(event, 'word')" title="Дуудлага сонсох">
+                                🔊
+                            </button>
+                        </div>
+
+                        <div class="card-center-content">
+                            <h2 id="fc-word">accustomed to</h2>
+                            <span class="fc-phonetic" id="fc-index-tag">#01</span>
+                        </div>
+
+                        <div class="card-bottom-bar">
+                            <span class="fc-tap-hint">Карт дээр дарж эргүүлнэ үү</span>
+                        </div>
                     </div>
+
                     <!-- Картны ар тал -->
                     <div class="card-face card-back">
-                        <span class="fc-badge back-badge">МОНГОЛ ОРЧУУЛГА</span>
-                        <h3 id="fc-meaning">дассан, сурсан</h3>
-                        <p id="fc-example">"She is accustomed to waking up early."</p>
-                        <span class="fc-tap-hint">↻ Буцааж эргүүлэх</span>
+                        <div class="card-top-bar">
+                            <span class="fc-badge back-badge">МОНГОЛ ОРЧУУЛГА</span>
+                            <button class="audio-btn back-audio" onclick="speakWord(event, 'sentence')" title="Өгүүлбэр сонсох">
+                                🔊 Өгүүлбэр
+                            </button>
+                        </div>
+
+                        <div class="card-center-content">
+                            <h3 id="fc-meaning">дассан, сурсан</h3>
+                            <div class="example-box">
+                                <p id="fc-example">"She is accustomed to waking up early."</p>
+                            </div>
+                        </div>
+
+                        <div class="card-bottom-bar">
+                            <span class="fc-tap-hint">← Зүүн: Давтах &nbsp;|&nbsp; Баруун: Мэднэ →</span>
+                        </div>
                     </div>
+
                 </div>
             </div>
 
             <div class="fc-controls">
-                <button class="fc-btn unknown" onclick="rateFlashcard(false)">✕ Мэдэхгүй</button>
-                <button class="fc-btn known" onclick="rateFlashcard(true)">✓ Мэднэ</button>
+                <button class="fc-btn unknown" onclick="triggerCardAction(false)">
+                    <span class="btn-icon">✕</span>
+                    <span>Мэдэхгүй</span>
+                </button>
+                <button class="fc-btn known" onclick="triggerCardAction(true)">
+                    <span class="btn-icon">✓</span>
+                    <span>Мэднэ</span>
+                </button>
             </div>
         </div>
 
@@ -238,6 +280,7 @@
         let currentIndex = 0;
         let score = 0;
         let answered = false;
+        let isAnimatingCard = false;
 
         const allPreps = [...new Set(vocabulary.map(v => v.prep))];
 
@@ -314,27 +357,63 @@
             }
         }
 
-        // --- 3D FLASHCARD LOGIC ---
+        // --- PREMIUM FLASHCARD LOGIC ---
         function loadFlashcard() {
             const cardEl = document.getElementById('flashcard-3d');
-            // Картыг буцааж урд тал руу нь харуулна (анимацгүй шууд эргүүлэх)
             cardEl.style.transition = 'none';
-            cardEl.classList.remove('is-flipped');
+            cardEl.style.transform = '';
+            cardEl.style.opacity = '1';
+            cardEl.classList.remove('is-flipped', 'swipe-left', 'swipe-right');
             
             const item = sessionQueue[currentIndex];
             document.getElementById('fc-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
+            document.getElementById('fc-progress-fill').style.width = `${((currentIndex) / sessionQueue.length) * 100}%`;
+            
             document.getElementById('fc-word').textContent = item.full;
+            document.getElementById('fc-index-tag').textContent = `#${String(item.id).padStart(2, '0')}`;
             document.getElementById('fc-meaning').textContent = item.mn;
             document.getElementById('fc-example').textContent = `"${item.sentence.replace('___', item.full)}"`;
 
-            // Дараагийн даралтад 3D анимац ажиллахаар сэргээнэ
             setTimeout(() => {
-                cardEl.style.transition = 'transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1)';
+                cardEl.style.transition = 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease';
+                isAnimatingCard = false;
             }, 30);
         }
 
         function flipCard() {
-            document.getElementById('flashcard-3d').classList.toggle('is-flipped');
+            if (isAnimatingCard) return;
+            const cardEl = document.getElementById('flashcard-3d');
+            cardEl.style.transform = '';
+            cardEl.classList.toggle('is-flipped');
+        }
+
+        function speakWord(event, type) {
+            event.stopPropagation(); // Картыг эргүүлэхгүйгээр зөвхөн дуугарна
+            if (!('speechSynthesis' in window)) return;
+            
+            window.speechSynthesis.cancel();
+            const item = sessionQueue[currentIndex];
+            const textToSpeak = type === 'word' 
+                ? item.full.replace('/', ' or ') 
+                : item.sentence.replace('___', item.full.split('/')[0]);
+
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function triggerCardAction(known) {
+            if (isAnimatingCard) return;
+            isAnimatingCard = true;
+
+            const cardEl = document.getElementById('flashcard-3d');
+            cardEl.style.transition = 'transform 0.35s ease-out, opacity 0.35s ease-out';
+            cardEl.classList.add(known ? 'swipe-right' : 'swipe-left');
+
+            setTimeout(() => {
+                rateFlashcard(known);
+            }, 300);
         }
 
         function rateFlashcard(known) {
@@ -355,6 +434,58 @@
                 showResult();
             }
         }
+
+        // Touch Swipe Gesture (Хуруугаар шудрах удирдлага)
+        const sceneEl = document.getElementById('card-scene');
+        let startX = 0, currentX = 0, isDragging = false;
+
+        sceneEl.addEventListener('touchstart', (e) => {
+            if (isAnimatingCard) return;
+            startX = e.touches[0].clientX;
+            isDragging = true;
+            document.getElementById('flashcard-3d').style.transition = 'none';
+        }, { passive: true });
+
+        sceneEl.addEventListener('touchmove', (e) => {
+            if (!isDragging || isAnimatingCard) return;
+            currentX = e.touches[0].clientX - startX;
+            const cardEl = document.getElementById('flashcard-3d');
+            const isFlipped = cardEl.classList.contains('is-flipped');
+            const baseRot = isFlipped ? 180 : 0;
+            const tilt = currentX * 0.05;
+            cardEl.style.transform = `translateX(${currentX}px) rotateY(${baseRot}deg) rotateZ(${tilt}deg)`;
+        }, { passive: true });
+
+        sceneEl.addEventListener('touchend', () => {
+            if (!isDragging || isAnimatingCard) return;
+            isDragging = false;
+            const cardEl = document.getElementById('flashcard-3d');
+
+            if (Math.abs(currentX) < 10) {
+                // Энгийн даралт байвал картыг эргүүлнэ
+                cardEl.style.transition = 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                cardEl.style.transform = '';
+                flipCard();
+            } else if (currentX > 95) {
+                // Баруун тийш шударвал: Мэднэ
+                triggerCardAction(true);
+            } else if (currentX < -95) {
+                // Зүүн тийш шударвал: Мэдэхгүй
+                triggerCardAction(false);
+            } else {
+                // Буцааж байранд нь оруулна
+                cardEl.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                cardEl.style.transform = '';
+            }
+            currentX = 0;
+        });
+
+        sceneEl.addEventListener('click', (e) => {
+            // Зөвхөн компьютер дээр хулганаар дарахад ажиллана
+            if (e.pointerType === 'mouse' || !('ontouchstart' in window)) {
+                flipCard();
+            }
+        });
 
         // --- QUIZ LOGIC ---
         function loadQuestion() {
