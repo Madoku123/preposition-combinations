@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Preposition Mastery System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Preposition Mastery</h1>
+            <p class="subtitle">Ухаалаг давталтын систем (90 хэллэг)</p>
+        </header>
+
+        <!-- Ахицын самбар -->
+        <div class="mastery-dashboard">
+            <div class="stat-box mastered">
+                <span id="stat-mastered">0</span>
+                <label>Цээжилсэн</label>
+            </div>
+            <div class="stat-box learning">
+                <span id="stat-learning">0</span>
+                <label>Давтах</label>
+            </div>
+            <div class="stat-box unseen">
+                <span id="stat-unseen">90</span>
+                <label>Шинэ үг</label>
+            </div>
+        </div>
+
+        <!-- Эхлэх цэс -->
+        <div id="menu-screen" class="card">
+            <div class="filter-bar">
+                <label for="pool-select">Аль үгнүүдийг давтах вэ?</label>
+                <select id="pool-select">
+                    <option value="smart">Ухаалаг горим (Алдсан + Шинэ - 15 ш)</option>
+                    <option value="mistakes">Зөвхөн алдсан үгнүүдээ давтах</option>
+                    <option value="all">Бүх 90 үгээр шалгалт өгөх</option>
+                </select>
+            </div>
+
+            <h2>Дасгалын төрлөө сонгоно уу:</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn flashcard-mode" onclick="startSession('flashcard')">
+                    <span class="mode-title">0. Flashcards (Хөзөр эргүүлэх)</span>
+                    <span class="mode-desc">Карт дээр дарж эргүүлэн үгээ хурдан сэргээн санах.</span>
+                </button>
+                <button class="mode-btn" onclick="startSession('prep')">
+                    <span class="mode-title">1. Preposition олох</span>
+                    <span class="mode-desc">Үндсэн үгний ард орох зөв угтварыг 4 сонголтоос олно.</span>
+                </button>
+                <button class="mode-btn" onclick="startSession('trans')">
+                    <span class="mode-title">2. Орчуулга олох</span>
+                    <span class="mode-desc">Англи хэллэгийн зөв монгол орчуулгыг олно.</span>
+                </button>
+                <button class="mode-btn" onclick="startSession('sentence')">
+                    <span class="mode-title">3. Өгүүлбэрт оруулах</span>
+                    <span class="mode-desc">Орчуулгагүйгээр өгүүлбэрийн утгаас зөв хэллэгийг олно.</span>
+                </button>
+            </div>
+
+            <button class="reset-progress-btn" onclick="resetAllProgress()">Ахицыг тэглэх (Reset)</button>
+        </div>
+
+        <!-- Flashcard горим (3D эргэдэг карт) -->
+        <div id="flashcard-screen" class="card hidden">
+            <div class="quiz-header">
+                <button class="back-btn" onclick="goHome()">← Цэс</button>
+                <span id="fc-counter" class="stats">1 / 15</span>
+            </div>
+
+            <div class="scene" onclick="flipCard()">
+                <div class="flashcard-3d" id="flashcard-3d">
+                    <!-- Картны урд тал -->
+                    <div class="card-face card-front">
+                        <span class="fc-badge">АНГЛИ ХЭЛЛЭГ</span>
+                        <h2 id="fc-word">accustomed to</h2>
+                        <span class="fc-tap-hint">↻ Дарж эргүүлнэ үү</span>
+                    </div>
+                    <!-- Картны ар тал -->
+                    <div class="card-face card-back">
+                        <span class="fc-badge back-badge">МОНГОЛ ОРЧУУЛГА</span>
+                        <h3 id="fc-meaning">дассан, сурсан</h3>
+                        <p id="fc-example">"She is accustomed to waking up early."</p>
+                        <span class="fc-tap-hint">↻ Буцааж эргүүлэх</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fc-controls">
+                <button class="fc-btn unknown" onclick="rateFlashcard(false)">✕ Мэдэхгүй</button>
+                <button class="fc-btn known" onclick="rateFlashcard(true)">✓ Мэднэ</button>
+            </div>
+        </div>
+
+        <!-- Тестийн хэсэг -->
+        <div id="quiz-screen" class="card hidden">
+            <div class="quiz-header">
+                <button class="back-btn" onclick="goHome()">← Цэс</button>
+                <div class="stats">
+                    <span id="question-counter">1 / 15</span>
+                    <span id="score-counter">Оноо: 0</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progress-fill"></div>
+            </div>
+
+            <div class="question-box">
+                <span id="mode-badge" class="badge">Төрөл</span>
+                <h2 id="question-text">Асуулт энд гарна</h2>
+                <p id="question-hint" class="hint"></p>
+            </div>
+
+            <div id="options-container" class="options-grid"></div>
+
+            <div id="feedback" class="feedback hidden"></div>
+            <button id="next-btn" class="next-btn hidden" onclick="nextQuestion()">Дараагийн асуулт →</button>
+        </div>
+
+        <!-- Үр дүнгийн хэсэг -->
+        <div id="result-screen" class="card hidden">
+            <h2>Багц дууслаа!</h2>
+            <div class="score-circle">
+                <span id="final-score">0</span>
+                <small id="final-total">/ 15</small>
+            </div>
+            <p id="result-message"></p>
+            <div class="result-actions">
+                <button id="retry-mistakes-btn" class="warning-btn hidden" onclick="retrySessionMistakes()">Алдсан үгнүүдээ давтах</button>
+                <button class="primary-btn" onclick="startNextBatch()">Дараагийн багц руу орох</button>
+                <button class="secondary-btn" onclick="goHome()">Үндсэн цэс рүү буцах</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { id: 1, base: "accustomed", prep: "to", full: "accustomed to", mn: "дассан, сурсан", sentence: "She is ___ waking up early every morning." },
+            { id: 2, base: "afraid", prep: "of", full: "afraid of", mn: "айх", sentence: "Many small children are ___ the dark." },
+            { id: 3, base: "allergic", prep: "to", full: "allergic to", mn: "..д харшлах", sentence: "I can't eat peanuts because I am ___ them." },
+            { id: 4, base: "angry", prep: "with", full: "angry with", mn: "уурлах", sentence: "The teacher was ___ the students for being late." },
+            { id: 5, base: "associated", prep: "with", full: "associated with", mn: "хамтрах", sentence: "Smoking is closely ___ serious lung diseases." },
+            { id: 6, base: "aware", prep: "of", full: "aware of", mn: "мэдэх", sentence: "Are you ___ the risks involved in this project?" },
+            { id: 7, base: "care", prep: "about", full: "care about", mn: "санаа зовох", sentence: "Good friends truly ___ each other's happiness." },
+            { id: 8, base: "concerned", prep: "about", full: "concerned about", mn: "санаа зовних", sentence: "Parents are often ___ their children's safety." },
+            { id: 9, base: "danger", prep: "of", full: "danger of", mn: "аюул", sentence: "The old building is in ___ collapsing." },
+            { id: 10, base: "decorated", prep: "with", full: "decorated with", mn: "чимэглэх", sentence: "The room was ___ colorful balloons and flowers." },
+            { id: 11, base: "devoted", prep: "to", full: "devoted to", mn: "зориулах", sentence: "She is completely ___ her family and career." },
+            { id: 12, base: "different", prep: "from", full: "different from", mn: "өөр", sentence: "Life in the countryside is very ___ life in the city." },
+            { id: 13, base: "excited", prep: "about", full: "excited about", mn: "сэтгэл хөдлөх", sentence: "The kids are very ___ going to the zoo tomorrow." },
+            { id: 14, base: "familiar", prep: "to", full: "familiar to", mn: "ойр дотно", sentence: "His face looks very ___ me, but I forgot his name." },
+            { id: 15, base: "famous", prep: "for", full: "famous for", mn: "алдартай", sentence: "France is ___ its delicious cheese and wine." },
+            { id: 16, base: "fed up", prep: "with", full: "fed up with", mn: "залхах", sentence: "I am ___ waiting for the bus in this cold weather." },
+            { id: 17, base: "fond", prep: "of", full: "fond of", mn: "дотно", sentence: "My grandmother is very ___ gardening." },
+            { id: 18, base: "generous", prep: "of", full: "generous of", mn: "өгөөмөр", sentence: "It was very ___ you to lend me your car." },
+            { id: 19, base: "good", prep: "at", full: "good at", mn: "сайн", sentence: "Bat is really ___ solving difficult math problems." },
+            { id: 20, base: "instead", prep: "of", full: "instead of", mn: "оронд", sentence: "Let's drink green tea ___ coffee tonight." },
+            { id: 21, base: "interested", prep: "in", full: "interested in", mn: "сонирхох", sentence: "He has always been ___ learning foreign languages." },
+            { id: 22, base: "keen", prep: "on", full: "keen on", mn: "дуртай", sentence: "My brother is very ___ playing basketball." },
+            { id: 23, base: "known", prep: "for", full: "known for", mn: "мэдэх", sentence: "This region is ___ its breathtaking mountain views." },
+            { id: 24, base: "notorious", prep: "for", full: "notorious for", mn: "алдартай", sentence: "The city is ___ its terrible traffic jams." },
+            { id: 25, base: "proud", prep: "of", full: "proud of", mn: "бахархах", sentence: "We are extremely ___ your achievements." },
+            { id: 26, base: "ready", prep: "for", full: "ready for", mn: "бэлэн", sentence: "Have you studied enough to be ___ the final exam?" },
+            { id: 27, base: "research", prep: "on", full: "research on", mn: "судалгаа", sentence: "Scientists are doing ___ climate change." },
+            { id: 28, base: "responsible", prep: "for", full: "responsible for", mn: "хариуцлагатай", sentence: "Who is ___ organizing the school event?" },
+            { id: 29, base: "rude", prep: "to", full: "rude to", mn: "бүдүүлэг", sentence: "It is impolite to be ___ older people." },
+            { id: 30, base: "satisfied", prep: "with", full: "satisfied with", mn: "сэтгэл хангалуун", sentence: "The customer was not ___ the service." },
+            { id: 31, base: "scared", prep: "of", full: "scared of", mn: "айх", sentence: "She is ___ spiders and snakes." },
+            { id: 32, base: "similar", prep: "to", full: "similar to", mn: "адил", sentence: "Your new jacket is very ___ mine." },
+            { id: 33, base: "suffer", prep: "from", full: "suffer from", mn: "зовох, шаналах", sentence: "Many people ___ headaches when they are stressed." },
+            { id: 34, base: "well-known", prep: "for", full: "well-known for", mn: "алдартай", sentence: "She is ___ her charity work around the world." },
+            { id: 35, base: "worried", prep: "about", full: "worried about", mn: "санаа зовних", sentence: "Don't be ___ the test; you will do great." },
+            { id: 36, base: "in charge", prep: "of", full: "in charge of", mn: "хариуцах", sentence: "Mr. Bold is ___ the sales department." },
+            { id: 37, base: "in", prep: "danger", full: "in danger", mn: "аюул", sentence: "Many wild animals are ___ of extinction." },
+            { id: 38, base: "on", prep: "business", full: "on business", mn: "ажлаар", sentence: "My father traveled to Tokyo ___ last week." },
+            { id: 39, base: "on", prep: "fire", full: "on fire", mn: "түймэрт", sentence: "Call the firefighters! The warehouse is ___!" },
+            { id: 40, base: "on", prep: "foot", full: "on foot", mn: "хөлөөр", sentence: "The school is close, so I usually go there ___." },
+            { id: 41, base: "on", prep: "patrol", full: "on patrol", mn: "эргүүл", sentence: "Police officers are ___ in the neighborhood tonight." },
+            { id: 42, base: "on", prep: "purpose", full: "on purpose", mn: "зориуд", sentence: "I didn't break the glass ___; it was an accident." },
+            { id: 43, base: "absorbed", prep: "in", full: "absorbed in", mn: "татагдах, салахаа байх", sentence: "He was so ___ his book that he didn't hear me." },
+            { id: 44, base: "accuse", prep: "of", full: "accuse of", mn: "буруутгах", sentence: "They tried to ___ him ___ stealing the money." },
+            { id: 45, base: "advertised", prep: "for", full: "advertised for", mn: "сурталчлах", sentence: "The company ___ a new software engineer." },
+            { id: 46, base: "agree", prep: "with", full: "agree with", mn: "зөвшөөрөх, санал нийлэх", sentence: "I completely ___ your opinion on this matter." },
+            { id: 47, base: "apologized", prep: "for", full: "apologized for", mn: "уучлах гуйх, хүлцэл өчих", sentence: "He ___ arriving late to the meeting." },
+            { id: 48, base: "apply", prep: "for", full: "apply for", mn: "хүсэлт гаргах", sentence: "You should ___ that scholarship before the deadline." },
+            { id: 49, base: "approve", prep: "of", full: "approve of", mn: "батлах, сайшаах", sentence: "Her parents don't ___ her staying out late." },
+            { id: 50, base: "argue", prep: "with", full: "argue with", mn: "маргах", sentence: "It is pointless to ___ someone who never listens." },
+            { id: 51, base: "blame", prep: "for", full: "blame for", mn: "буруушаах", sentence: "Don't ___ me ___ your own mistakes." },
+            { id: 52, base: "build away", prep: "from", full: "build away from", mn: "..аас хол барих", sentence: "Houses should be ___ the river to avoid floods." },
+            { id: 53, base: "communicate", prep: "with", full: "communicate with", mn: "харилцах", sentence: "We use email to ___ our international partners." },
+            { id: 54, base: "complain", prep: "to", full: "complain to", mn: "гомдоллох", sentence: "If the food is cold, you should ___ the waiter." },
+            { id: 55, base: "concentrate", prep: "with/on", full: "concentrate with/on", mn: "төвлөрөх", sentence: "Turn off the TV so I can ___ my homework." },
+            { id: 56, base: "confide", prep: "in", full: "confide in", mn: "..д итгэх", sentence: "It is important to have a friend you can ___." },
+            { id: 57, base: "confide", prep: "to", full: "confide to", mn: "..д нууцаа аминчлан ярих", sentence: "She decided to ___ her sister that she was moving." },
+            { id: 58, base: "congratulations", prep: "on", full: "congratulations on", mn: "баяр хүргэх", sentence: "___ passing your driving test!" },
+            { id: 59, base: "consist", prep: "of", full: "consist of", mn: "бүрдэх", sentence: "Water molecules ___ hydrogen and oxygen." },
+            { id: 60, base: "covered", prep: "with", full: "covered with", mn: "бүрхэх", sentence: "In winter, the mountains are ___ white snow." },
+            { id: 61, base: "crash", prep: "into", full: "crash into", mn: "..ыг мөргөх", sentence: "The icy road caused the car to ___ a tree." },
+            { id: 62, base: "crowd", prep: "with", full: "crowd with", mn: "бөөгнөрөх", sentence: "The streets always ___ tourists during the festival." },
+            { id: 63, base: "deal", prep: "with", full: "deal with", mn: "шийдвэрлэх, авч үзэх", sentence: "A good manager knows how to ___ difficult problems." },
+            { id: 64, base: "delight", prep: "in/with", full: "delight in/with", mn: "бахдал төрүүлэх", sentence: "Children ___ playing in the rain." },
+            { id: 65, base: "depend", prep: "on", full: "depend on", mn: "..аас хамаарах", sentence: "Our picnic plans ___ the weather forecast." },
+            { id: 66, base: "dismiss", prep: "from", full: "dismiss from", mn: "гаргах, явуулах", sentence: "The worker was ___ his job for breaking the rules." },
+            { id: 67, base: "expose", prep: "to", full: "expose to", mn: "ил гаргах, дэлгэх", sentence: "Do not ___ your skin ___ direct sunlight for too long." },
+            { id: 68, base: "fall in love", prep: "with", full: "fall in love with", mn: "дурлах", sentence: "It is easy to ___ this peaceful little town." },
+            { id: 69, base: "fill", prep: "with", full: "fill with", mn: "дүүргэх", sentence: "Please ___ the bottle ___ fresh water." },
+            { id: 70, base: "forced out", prep: "into", full: "forced out into", mn: "хүчээр тулгасан", sentence: "The stray dog was ___ the cold street." },
+            { id: 71, base: "forgive", prep: "for", full: "forgive for", mn: "..ийг уучлах", sentence: "I will never ___ him ___ lying to me." },
+            { id: 72, base: "get stuck", prep: "into", full: "get stuck into", mn: "суух, тээглэх", sentence: "Let's ___ this project and finish it today." },
+            { id: 73, base: "glanced", prep: "at", full: "glanced at", mn: "хяламхийх", sentence: "She quickly ___ her watch to check the time." },
+            { id: 74, base: "insist", prep: "on", full: "insist on", mn: "шахаж шаардах", sentence: "My aunt always ___ paying for dinner." },
+            { id: 75, base: "locate", prep: "at", full: "locate at", mn: "байрлах", sentence: "The new library will ___ the center of town." },
+            { id: 76, base: "prevent", prep: "from", full: "prevent from", mn: "сэргийлэх", sentence: "Seatbelts ___ passengers ___ getting seriously hurt." },
+            { id: 77, base: "recover", prep: "from", full: "recover from", mn: "сэргэх, илаарших", sentence: "It took him two weeks to ___ the flu." },
+            { id: 78, base: "rely", prep: "on", full: "rely on", mn: "найдах", sentence: "You can always ___ Sarah when you need help." },
+            { id: 79, base: "roll", prep: "up", full: "roll up", mn: "шамлах, хуйлах", sentence: "___ your sleeves before you start washing the dishes." },
+            { id: 80, base: "stare", prep: "at", full: "stare at", mn: "ширтэх", sentence: "It is rude to ___ strangers on the bus." },
+            { id: 81, base: "step", prep: "on", full: "step on", mn: "гишгэх", sentence: "Watch your step! Don't ___ the wet paint." },
+            { id: 82, base: "stroll", prep: "along", full: "stroll along", mn: "салхилах, зугаалах", sentence: "Couples love to ___ the beach at sunset." },
+            { id: 83, base: "stuck", prep: "in", full: "stuck in", mn: "гацах", sentence: "Sorry I'm late, I was ___ heavy traffic." },
+            { id: 84, base: "succeed", prep: "in", full: "succeed in", mn: "амжилт олох", sentence: "If you work hard, you will ___ achieving your goals." },
+            { id: 85, base: "take advantage", prep: "of", full: "take advantage of", mn: "жавших, ашиглах", sentence: "We should ___ the sunny weather and go hiking." },
+            { id: 86, base: "take part", prep: "in", full: "take part in", mn: "оролцох", sentence: "Over 200 students will ___ the science competition." },
+            { id: 87, base: "translate", prep: "into", full: "translate into", mn: "..руу орчуулах", sentence: "This famous novel has been ___ thirty languages." },
+            { id: 88, base: "trip", prep: "over", full: "trip over", mn: "бүдрэх", sentence: "Be careful not to ___ the cables on the floor." },
+            { id: 89, base: "walk", prep: "along", full: "walk along", mn: "алхах, салхилах", sentence: "We decided to ___ the river bank after dinner." },
+            { id: 90, base: "warn", prep: "against/about", full: "warn against/about", mn: "сануулах, сэргийлэх", sentence: "The sign is there to ___ drivers ___ icy roads." }
+        ];
+
+        let progressData = JSON.parse(localStorage.getItem('prepMasteryData')) || {};
+        
+        let currentMode = '';
+        let sessionQueue = [];
+        let sessionMistakes = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const allPreps = [...new Set(vocabulary.map(v => v.prep))];
+
+        function saveProgress() {
+            localStorage.setItem('prepMasteryData', JSON.stringify(progressData));
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            let mastered = 0, learning = 0, unseen = 0;
+            vocabulary.forEach(item => {
+                const status = progressData[item.id] || 0;
+                if (status === 2) mastered++;
+                else if (status === 1) learning++;
+                else unseen++;
+            });
+            document.getElementById('stat-mastered').textContent = mastered;
+            document.getElementById('stat-learning').textContent = learning;
+            document.getElementById('stat-unseen').textContent = unseen;
+        }
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function getSessionWords() {
+            const poolType = document.getElementById('pool-select').value;
+            let learningWords = vocabulary.filter(v => progressData[v.id] === 1);
+            let unseenWords = vocabulary.filter(v => !progressData[v.id] || progressData[v.id] === 0);
+            let masteredWords = vocabulary.filter(v => progressData[v.id] === 2);
+
+            if (poolType === 'mistakes') {
+                if (learningWords.length === 0) {
+                    alert("Танд одоогоор алдсан үг алга байна!");
+                    return null;
+                }
+                return shuffle([...learningWords]);
+            } 
+            else if (poolType === 'all') {
+                return shuffle([...vocabulary]);
+            } 
+            else {
+                let batch = [...shuffle(learningWords), ...shuffle(unseenWords)];
+                if (batch.length === 0) {
+                    batch = shuffle([...masteredWords]);
+                }
+                return batch.slice(0, 15);
+            }
+        }
+
+        function startSession(mode) {
+            const words = getSessionWords();
+            if (!words) return;
+
+            currentMode = mode;
+            sessionQueue = words;
+            sessionMistakes = [];
+            currentIndex = 0;
+            score = 0;
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+
+            if (mode === 'flashcard') {
+                document.getElementById('flashcard-screen').classList.remove('hidden');
+                loadFlashcard();
+            } else {
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                const badge = document.getElementById('mode-badge');
+                if (mode === 'prep') badge.textContent = "1. Preposition олох";
+                if (mode === 'trans') badge.textContent = "2. Орчуулга олох";
+                if (mode === 'sentence') badge.textContent = "3. Өгүүлбэрт оруулах";
+                loadQuestion();
+            }
+        }
+
+        // --- 3D FLASHCARD LOGIC ---
+        function loadFlashcard() {
+            const cardEl = document.getElementById('flashcard-3d');
+            // Картыг буцааж урд тал руу нь харуулна (анимацгүй шууд эргүүлэх)
+            cardEl.style.transition = 'none';
+            cardEl.classList.remove('is-flipped');
+            
+            const item = sessionQueue[currentIndex];
+            document.getElementById('fc-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
+            document.getElementById('fc-word').textContent = item.full;
+            document.getElementById('fc-meaning').textContent = item.mn;
+            document.getElementById('fc-example').textContent = `"${item.sentence.replace('___', item.full)}"`;
+
+            // Дараагийн даралтад 3D анимац ажиллахаар сэргээнэ
+            setTimeout(() => {
+                cardEl.style.transition = 'transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1)';
+            }, 30);
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard-3d').classList.toggle('is-flipped');
+        }
+
+        function rateFlashcard(known) {
+            const item = sessionQueue[currentIndex];
+            if (known) {
+                progressData[item.id] = 2;
+                score++;
+            } else {
+                progressData[item.id] = 1;
+                sessionMistakes.push(item);
+            }
+            saveProgress();
+
+            currentIndex++;
+            if (currentIndex < sessionQueue.length) {
+                loadFlashcard();
+            } else {
+                showResult();
+            }
+        }
+
+        // --- QUIZ LOGIC ---
+        function loadQuestion() {
+            answered = false;
+            const currentItem = sessionQueue[currentIndex];
+            const optionsContainer = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('next-btn');
+
+            optionsContainer.innerHTML = '';
+            feedback.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
+            document.getElementById('score-counter').textContent = `Оноо: ${score}`;
+            document.getElementById('progress-fill').style.width = `${(currentIndex / sessionQueue.length) * 100}%`;
+
+            let correctAnswer = '';
+            let distractors = [];
+
+            if (currentMode === 'prep') {
+                document.getElementById('question-text').textContent = `${currentItem.base} _____`;
+                document.getElementById('question-hint').textContent = `Утга: ${currentItem.mn}`;
+                correctAnswer = currentItem.prep;
+
+                let pool = allPreps.filter(p => p !== correctAnswer);
+                distractors = shuffle(pool).slice(0, 3);
+            } 
+            else if (currentMode === 'trans') {
+                document.getElementById('question-text').textContent = currentItem.full;
+                document.getElementById('question-hint').textContent = "Зөв монгол орчуулгыг сонгоно уу";
+                correctAnswer = currentItem.mn;
+
+                let pool = [...new Set(vocabulary.filter(v => v.mn !== correctAnswer).map(v => v.mn))];
+                distractors = shuffle(pool).slice(0, 3);
+            } 
+            else if (currentMode === 'sentence') {
+                document.getElementById('question-text').textContent = currentItem.sentence;
+                document.getElementById('question-hint').textContent = "Өгүүлбэрийн утгад тохирох хэллэгийг сонгоно уу";
+                correctAnswer = currentItem.full;
+
+                let pool = vocabulary.filter(v => v.full !== correctAnswer).map(v => v.full);
+                distractors = shuffle(pool).slice(0, 3);
+            }
+
+            const options = shuffle([correctAnswer, ...distractors]);
+
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(btn, option, correctAnswer, currentItem);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedBtn, selectedOption, correctAnswer, item) {
+            if (answered) return;
+            answered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedOption === correctAnswer) {
+                score++;
+                progressData[item.id] = 2;
+                document.getElementById('score-counter').textContent = `Оноо: ${score}`;
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `<strong>Зөв!</strong> ${item.full} — <em>${item.mn}</em>`;
+            } else {
+                selectedBtn.classList.add('wrong');
+                progressData[item.id] = 1;
+                sessionMistakes.push(item);
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `<strong>Алдлаа!</strong> Зөв хариулт: <b>${item.full}</b> (${item.mn})`;
+            }
+
+            saveProgress();
+            feedback.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < sessionQueue.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('flashcard-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-total').textContent = `/ ${sessionQueue.length}`;
+
+            const retryBtn = document.getElementById('retry-mistakes-btn');
+            if (sessionMistakes.length > 0) {
+                retryBtn.classList.remove('hidden');
+                retryBtn.textContent = `Алдсан ${sessionMistakes.length} үгээ яг одоо давтах`;
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            const percentage = Math.round((score / sessionQueue.length) * 100);
+            document.getElementById('result-message').textContent = 
+                percentage === 100 ? "Төгс гүйцэтгэл! Бүх үгийг зөв хариуллаа." : 
+                `Та ${percentage}% амжилт үзүүллээ. Алдсан үгнүүд 'Давтах' сан руу орсон.`;
+        }
+
+        function retrySessionMistakes() {
+            sessionQueue = shuffle([...sessionMistakes]);
+            sessionMistakes = [];
+            currentIndex = 0;
+            score = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            if (currentMode === 'flashcard') {
+                document.getElementById('flashcard-screen').classList.remove('hidden');
+                loadFlashcard();
+            } else {
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                loadQuestion();
+            }
+        }
+
+        function startNextBatch() {
+            startSession(currentMode);
+        }
+
+        function goHome() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('flashcard-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            updateDashboard();
+        }
+
+        function resetAllProgress() {
+            if (confirm("Бүх цээжилсэн ахицаа устгаж, эхнээс нь эхлэх үү?")) {
+                progressData = {};
+                saveProgress();
+            }
+        }
+
+        updateDashboard();
+    </script>
+</body>
+</html>
