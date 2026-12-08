@@ -68,6 +68,10 @@
                     <span class="mode-title">3. Өгүүлбэрт оруулах</span>
                     <span class="mode-desc">Орчуулгагүйгээр өөр өөр өгүүлбэрээс зөв хэллэгийг олно.</span>
                 </button>
+                <button class="mode-btn typing-mode" onclick="startSession('typing')">
+                    <span class="mode-title">4. Өөрөө бичих (Spelling)</span>
+                    <span class="mode-desc">Орчуулга ба жишээг харж англи хэллэгийг гараар зөв бичнэ.</span>
+                </button>
             </div>
 
             <button class="reset-progress-btn" onclick="resetAllProgress()">Ахицыг тэглэх (Reset)</button>
@@ -176,9 +180,27 @@
                 <span id="mode-badge" class="badge">Төрөл</span>
                 <h2 id="question-text">Асуулт энд гарна</h2>
                 <p id="question-hint" class="hint"></p>
+                <p id="typing-pattern" class="typing-pattern hidden"></p>
             </div>
 
+            <!-- Сонголттой горимын хариултууд -->
             <div id="options-container" class="options-grid"></div>
+
+            <!-- Өөрөө бичих (Type-In) горимын хэсэг -->
+            <div id="typing-container" class="typing-box hidden">
+                <input 
+                    type="text" 
+                    id="typing-input" 
+                    placeholder="Англи хэллэгийг бичнэ үү (жишээ: afraid of)..." 
+                    autocomplete="off" 
+                    autocapitalize="off" 
+                    spellcheck="false"
+                >
+                <div class="typing-actions">
+                    <button type="button" id="hint-btn" class="hint-btn" onclick="showTypingHint()">💡 Зөвлөмж</button>
+                    <button type="button" id="check-typing-btn" class="submit-typing-btn" onclick="submitTypingAnswer()">Шалгах ✓</button>
+                </div>
+            </div>
 
             <div id="feedback" class="feedback hidden"></div>
             <button id="next-btn" class="next-btn hidden" onclick="nextQuestion()">Дараагийн асуулт →</button>
@@ -796,13 +818,13 @@
         let combo = 0;
         let sessionXP = 0;
         let answered = false;
+        let hintUsed = false;
         let isAnimatingCard = false;
         let currentFcSentenceIdx = 0;
         let lastSentenceByWord = {};
 
         const allPreps = [...new Set(vocabulary.map(v => v.prep))];
 
-        // Нэг үгийн өгүүлбэрүүдийг дараалан давтахгүйгээр санамсаргүй сонгох функц
         function pickRandomSentence(item) {
             const list = item.sentences;
             if (!list || list.length === 0) return "";
@@ -815,6 +837,20 @@
             const chosen = candidates[Math.floor(Math.random() * candidates.length)];
             lastSentenceByWord[item.id] = chosen.idx;
             return chosen.text;
+        }
+
+        function normalizeText(str) {
+            return str.toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        function buildPatternHint(phrase) {
+            return phrase
+                .split(' ')
+                .map(word => {
+                    if (word.length <= 1) return word;
+                    return word[0] + ' ' + '_ '.repeat(word.length - 1).trim();
+                })
+                .join('   ');
         }
 
         function getRankName(xp) {
@@ -913,6 +949,7 @@
                 if (mode === 'prep') badge.textContent = "1. Preposition олох";
                 if (mode === 'trans') badge.textContent = "2. Орчуулга олох";
                 if (mode === 'sentence') badge.textContent = "3. Өгүүлбэрт оруулах";
+                if (mode === 'typing') badge.textContent = "4. Өөрөө бичих (Spelling)";
                 loadQuestion();
             }
         }
@@ -1099,21 +1136,50 @@
             cardEl.style.transform = '';
         });
 
-        // --- QUIZ LOGIC ---
+        // --- QUIZ & TYPING LOGIC ---
         function loadQuestion() {
             answered = false;
+            hintUsed = false;
+
             const currentItem = sessionQueue[currentIndex];
             const optionsContainer = document.getElementById('options-container');
+            const typingContainer = document.getElementById('typing-container');
+            const typingInput = document.getElementById('typing-input');
+            const typingPattern = document.getElementById('typing-pattern');
+            const hintBtn = document.getElementById('hint-btn');
+            const checkTypingBtn = document.getElementById('check-typing-btn');
             const feedback = document.getElementById('feedback');
             const nextBtn = document.getElementById('next-btn');
 
             optionsContainer.innerHTML = '';
             feedback.classList.add('hidden');
             nextBtn.classList.add('hidden');
+            typingPattern.classList.add('hidden');
+            typingPattern.textContent = '';
 
             document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
             document.getElementById('score-counter').textContent = `Оноо: ${score}`;
             document.getElementById('progress-fill').style.width = `${(currentIndex / sessionQueue.length) * 100}%`;
+
+            if (currentMode === 'typing') {
+                optionsContainer.classList.add('hidden');
+                typingContainer.classList.remove('hidden');
+                typingInput.disabled = false;
+                typingInput.value = '';
+                typingInput.className = '';
+                hintBtn.disabled = false;
+                checkTypingBtn.disabled = false;
+
+                const sampleSentence = pickRandomSentence(currentItem).replace('___', '_____');
+                document.getElementById('question-text').textContent = currentItem.mn;
+                document.getElementById('question-hint').textContent = `Жишээ: "${sampleSentence}"`;
+
+                setTimeout(() => typingInput.focus(), 50);
+                return;
+            }
+
+            optionsContainer.classList.remove('hidden');
+            typingContainer.classList.add('hidden');
 
             let correctAnswer = '';
             let distractors = [];
@@ -1153,6 +1219,64 @@
                 btn.onclick = () => checkAnswer(btn, option, correctAnswer, currentItem);
                 optionsContainer.appendChild(btn);
             });
+        }
+
+        function showTypingHint() {
+            if (answered) return;
+            hintUsed = true;
+            const currentItem = sessionQueue[currentIndex];
+            const patternEl = document.getElementById('typing-pattern');
+            patternEl.textContent = buildPatternHint(currentItem.full);
+            patternEl.classList.remove('hidden');
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('typing-input').focus();
+        }
+
+        function submitTypingAnswer() {
+            if (answered) return;
+            const currentItem = sessionQueue[currentIndex];
+            const inputEl = document.getElementById('typing-input');
+            const userVal = normalizeText(inputEl.value);
+            if (!userVal) return;
+
+            answered = true;
+            inputEl.disabled = true;
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('check-typing-btn').disabled = true;
+
+            const feedback = document.getElementById('feedback');
+            const acceptedAnswers = [
+                normalizeText(currentItem.full),
+                ...currentItem.full.split('/').map(part => normalizeText(part))
+            ];
+
+            if (acceptedAnswers.includes(userVal)) {
+                playTone('correct');
+                inputEl.classList.add('input-correct');
+                score++;
+                combo++;
+                const baseGain = hintUsed ? 15 : 25;
+                const gained = baseGain + Math.min(combo * 3, 30);
+                totalXP += gained;
+                sessionXP += gained;
+                progressData[currentItem.id] = 2;
+                document.getElementById('score-counter').textContent = `Оноо: ${score}`;
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `<strong>Яг зөв! (+${gained} XP)</strong> ${currentItem.full} — <em>${currentItem.mn}</em>`;
+            } else {
+                playTone('wrong');
+                inputEl.classList.add('input-wrong');
+                combo = 0;
+                progressData[currentItem.id] = 1;
+                sessionMistakes.push(currentItem);
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `<strong>Зөв бичигдэх хэлбэр:</strong> <b>${currentItem.full}</b> (${currentItem.mn})`;
+            }
+
+            updateComboUI();
+            saveProgress();
+            feedback.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
         }
 
         function checkAnswer(selectedBtn, selectedOption, correctAnswer, item) {
@@ -1344,12 +1468,20 @@
         }
 
         // --- KEYBOARD SHORTCUTS ---
+        document.getElementById('typing-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!answered) submitTypingAnswer();
+                else nextQuestion();
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
             if (!document.getElementById('flashcard-screen').classList.contains('hidden')) {
                 if (e.code === 'Space') { e.preventDefault(); flipCard(); }
                 if (e.code === 'ArrowRight') triggerCardAction(true);
                 if (e.code === 'ArrowLeft') triggerCardAction(false);
-            } else if (!document.getElementById('quiz-screen').classList.contains('hidden')) {
+            } else if (!document.getElementById('quiz-screen').classList.contains('hidden') && currentMode !== 'typing') {
                 if (['1', '2', '3', '4'].includes(e.key)) {
                     const btns = document.querySelectorAll('.option-btn');
                     const idx = parseInt(e.key) - 1;

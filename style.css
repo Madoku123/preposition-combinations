@@ -179,6 +179,10 @@ header h1 {
     .mode-buttons {
         grid-template-columns: 1fr 1fr;
     }
+
+    .mode-btn.typing-mode {
+        grid-column: 1 / -1;
+    }
 }
 
 .mode-btn {
@@ -207,6 +211,15 @@ header h1 {
 
 .mode-btn.flashcard-mode .mode-title {
     color: #a5b4fc;
+}
+
+.mode-btn.typing-mode {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: linear-gradient(145deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.9));
+}
+
+.mode-btn.typing-mode .mode-title {
+    color: #34d399;
 }
 
 .mode-title {
@@ -551,7 +564,7 @@ header h1 {
 }
 
 /* =========================================
-   ТЕСТИЙН ХЭСЭГ
+   ТЕСТИЙН ХЭСЭГ & TYPING MODE
    ========================================= */
 .quiz-header {
     display: flex;
@@ -621,6 +634,89 @@ header h1 {
 .hint {
     color: #94a3b8;
     font-size: 0.88rem;
+}
+
+.typing-pattern {
+    margin-top: 10px;
+    font-family: monospace;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px dashed rgba(245, 158, 11, 0.4);
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+
+.typing-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#typing-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 1.05rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#typing-input:focus {
+    border-color: #38bdf8;
+}
+
+#typing-input.input-correct {
+    border-color: #10b981;
+    background: rgba(6, 95, 70, 0.35);
+}
+
+#typing-input.input-wrong {
+    border-color: #ef4444;
+    background: rgba(127, 29, 29, 0.35);
+}
+
+.typing-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+}
+
+.hint-btn {
+    padding: 13px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hint-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.submit-typing-btn {
+    padding: 13px;
+    background: #10b981;
+    border: none;
+    color: #06281e;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.submit-typing-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .options-grid {
@@ -959,6 +1055,10 @@ header h1 {
     .options-grid {
         grid-template-columns: 1fr;
         gap: 8px;
+    }
+
+    .typing-actions {
+        grid-template-columns: 1fr 1.6fr;
     }
 
     .scene {
