@@ -20,7 +20,7 @@
                 </div>
             </div>
             <h1>Preposition Mastery</h1>
-            <p class="subtitle">Ухаалаг давталтын систем • 90 хэллэг</p>
+            <p class="subtitle">Ухаалаг давталтын систем • 90 хэллэг (270 өгүүлбэр)</p>
         </header>
 
         <!-- Ахицын самбар -->
@@ -66,7 +66,7 @@
                 </button>
                 <button class="mode-btn" onclick="startSession('sentence')">
                     <span class="mode-title">3. Өгүүлбэрт оруулах</span>
-                    <span class="mode-desc">Орчуулгагүйгээр өгүүлбэрийн утгаас зөв хэллэгийг олно.</span>
+                    <span class="mode-desc">Орчуулгагүйгээр өөр өөр өгүүлбэрээс зөв хэллэгийг олно.</span>
                 </button>
             </div>
 
@@ -121,9 +121,14 @@
                     <div class="card-face card-back">
                         <div class="card-top-bar">
                             <span class="fc-badge back-badge">МОНГОЛ ОРЧУУЛГА</span>
-                            <button class="audio-btn back-audio" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="speakWord(event, 'sentence')" title="Өгүүлбэр сонсох">
-                                🔊 Өгүүлбэр
-                            </button>
+                            <div class="back-top-actions">
+                                <button class="mini-cycle-btn" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="cycleFlashcardExample(event)" title="Өөр жишээ өгүүлбэр">
+                                    🎲 Өөр өгүүлбэр
+                                </button>
+                                <button class="audio-btn back-audio" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="speakWord(event, 'sentence')" title="Өгүүлбэр сонсох">
+                                    🔊
+                                </button>
+                            </div>
                         </div>
 
                         <div class="card-center-content">
@@ -220,99 +225,459 @@
 
     <script>
         const vocabulary = [
-            { id: 1, base: "accustomed", prep: "to", full: "accustomed to", mn: "дассан, сурсан", sentence: "She is ___ waking up early every morning." },
-            { id: 2, base: "afraid", prep: "of", full: "afraid of", mn: "айх", sentence: "Many small children are ___ the dark." },
-            { id: 3, base: "allergic", prep: "to", full: "allergic to", mn: "..д харшлах", sentence: "I can't eat peanuts because I am ___ them." },
-            { id: 4, base: "angry", prep: "with", full: "angry with", mn: "уурлах", sentence: "The teacher was ___ the students for being late." },
-            { id: 5, base: "associated", prep: "with", full: "associated with", mn: "хамтрах", sentence: "Smoking is closely ___ serious lung diseases." },
-            { id: 6, base: "aware", prep: "of", full: "aware of", mn: "мэдэх", sentence: "Are you ___ the risks involved in this project?" },
-            { id: 7, base: "care", prep: "about", full: "care about", mn: "санаа зовох", sentence: "Good friends truly ___ each other's happiness." },
-            { id: 8, base: "concerned", prep: "about", full: "concerned about", mn: "санаа зовних", sentence: "Parents are often ___ their children's safety." },
-            { id: 9, base: "danger", prep: "of", full: "danger of", mn: "аюул", sentence: "The old building is in ___ collapsing." },
-            { id: 10, base: "decorated", prep: "with", full: "decorated with", mn: "чимэглэх", sentence: "The room was ___ colorful balloons and flowers." },
-            { id: 11, base: "devoted", prep: "to", full: "devoted to", mn: "зориулах", sentence: "She is completely ___ her family and career." },
-            { id: 12, base: "different", prep: "from", full: "different from", mn: "өөр", sentence: "Life in the countryside is very ___ life in the city." },
-            { id: 13, base: "excited", prep: "about", full: "excited about", mn: "сэтгэл хөдлөх", sentence: "The kids are very ___ going to the zoo tomorrow." },
-            { id: 14, base: "familiar", prep: "to", full: "familiar to", mn: "ойр дотно", sentence: "His face looks very ___ me, but I forgot his name." },
-            { id: 15, base: "famous", prep: "for", full: "famous for", mn: "алдартай", sentence: "France is ___ its delicious cheese and wine." },
-            { id: 16, base: "fed up", prep: "with", full: "fed up with", mn: "залхах", sentence: "I am ___ waiting for the bus in this cold weather." },
-            { id: 17, base: "fond", prep: "of", full: "fond of", mn: "дотно", sentence: "My grandmother is very ___ gardening." },
-            { id: 18, base: "generous", prep: "of", full: "generous of", mn: "өгөөмөр", sentence: "It was very ___ you to lend me your car." },
-            { id: 19, base: "good", prep: "at", full: "good at", mn: "сайн", sentence: "Bat is really ___ solving difficult math problems." },
-            { id: 20, base: "instead", prep: "of", full: "instead of", mn: "оронд", sentence: "Let's drink green tea ___ coffee tonight." },
-            { id: 21, base: "interested", prep: "in", full: "interested in", mn: "сонирхох", sentence: "He has always been ___ learning foreign languages." },
-            { id: 22, base: "keen", prep: "on", full: "keen on", mn: "дуртай", sentence: "My brother is very ___ playing basketball." },
-            { id: 23, base: "known", prep: "for", full: "known for", mn: "мэдэх", sentence: "This region is ___ its breathtaking mountain views." },
-            { id: 24, base: "notorious", prep: "for", full: "notorious for", mn: "алдартай", sentence: "The city is ___ its terrible traffic jams." },
-            { id: 25, base: "proud", prep: "of", full: "proud of", mn: "бахархах", sentence: "We are extremely ___ your achievements." },
-            { id: 26, base: "ready", prep: "for", full: "ready for", mn: "бэлэн", sentence: "Have you studied enough to be ___ the final exam?" },
-            { id: 27, base: "research", prep: "on", full: "research on", mn: "судалгаа", sentence: "Scientists are doing ___ climate change." },
-            { id: 28, base: "responsible", prep: "for", full: "responsible for", mn: "хариуцлагатай", sentence: "Who is ___ organizing the school event?" },
-            { id: 29, base: "rude", prep: "to", full: "rude to", mn: "бүдүүлэг", sentence: "It is impolite to be ___ older people." },
-            { id: 30, base: "satisfied", prep: "with", full: "satisfied with", mn: "сэтгэл хангалуун", sentence: "The customer was not ___ the service." },
-            { id: 31, base: "scared", prep: "of", full: "scared of", mn: "айх", sentence: "She is ___ spiders and snakes." },
-            { id: 32, base: "similar", prep: "to", full: "similar to", mn: "адил", sentence: "Your new jacket is very ___ mine." },
-            { id: 33, base: "suffer", prep: "from", full: "suffer from", mn: "зовох, шаналах", sentence: "Many people ___ headaches when they are stressed." },
-            { id: 34, base: "well-known", prep: "for", full: "well-known for", mn: "алдартай", sentence: "She is ___ her charity work around the world." },
-            { id: 35, base: "worried", prep: "about", full: "worried about", mn: "санаа зовних", sentence: "Don't be ___ the test; you will do great." },
-            { id: 36, base: "in charge", prep: "of", full: "in charge of", mn: "хариуцах", sentence: "Mr. Bold is ___ the sales department." },
-            { id: 37, base: "in", prep: "danger", full: "in danger", mn: "аюул", sentence: "Many wild animals are ___ of extinction." },
-            { id: 38, base: "on", prep: "business", full: "on business", mn: "ажлаар", sentence: "My father traveled to Tokyo ___ last week." },
-            { id: 39, base: "on", prep: "fire", full: "on fire", mn: "түймэрт", sentence: "Call the firefighters! The warehouse is ___!" },
-            { id: 40, base: "on", prep: "foot", full: "on foot", mn: "хөлөөр", sentence: "The school is close, so I usually go there ___." },
-            { id: 41, base: "on", prep: "patrol", full: "on patrol", mn: "эргүүл", sentence: "Police officers are ___ in the neighborhood tonight." },
-            { id: 42, base: "on", prep: "purpose", full: "on purpose", mn: "зориуд", sentence: "I didn't break the glass ___; it was an accident." },
-            { id: 43, base: "absorbed", prep: "in", full: "absorbed in", mn: "татагдах, салахаа байх", sentence: "He was so ___ his book that he didn't hear me." },
-            { id: 44, base: "accuse", prep: "of", full: "accuse of", mn: "буруутгах", sentence: "They tried to ___ him ___ stealing the money." },
-            { id: 45, base: "advertised", prep: "for", full: "advertised for", mn: "сурталчлах", sentence: "The company ___ a new software engineer." },
-            { id: 46, base: "agree", prep: "with", full: "agree with", mn: "зөвшөөрөх, санал нийлэх", sentence: "I completely ___ your opinion on this matter." },
-            { id: 47, base: "apologized", prep: "for", full: "apologized for", mn: "уучлах гуйх, хүлцэл өчих", sentence: "He ___ arriving late to the meeting." },
-            { id: 48, base: "apply", prep: "for", full: "apply for", mn: "хүсэлт гаргах", sentence: "You should ___ that scholarship before the deadline." },
-            { id: 49, base: "approve", prep: "of", full: "approve of", mn: "батлах, сайшаах", sentence: "Her parents don't ___ her staying out late." },
-            { id: 50, base: "argue", prep: "with", full: "argue with", mn: "маргах", sentence: "It is pointless to ___ someone who never listens." },
-            { id: 51, base: "blame", prep: "for", full: "blame for", mn: "буруушаах", sentence: "Don't ___ me ___ your own mistakes." },
-            { id: 52, base: "build away", prep: "from", full: "build away from", mn: "..аас хол барих", sentence: "Houses should be ___ the river to avoid floods." },
-            { id: 53, base: "communicate", prep: "with", full: "communicate with", mn: "харилцах", sentence: "We use email to ___ our international partners." },
-            { id: 54, base: "complain", prep: "to", full: "complain to", mn: "гомдоллох", sentence: "If the food is cold, you should ___ the waiter." },
-            { id: 55, base: "concentrate", prep: "with/on", full: "concentrate with/on", mn: "төвлөрөх", sentence: "Turn off the TV so I can ___ my homework." },
-            { id: 56, base: "confide", prep: "in", full: "confide in", mn: "..д итгэх", sentence: "It is important to have a friend you can ___." },
-            { id: 57, base: "confide", prep: "to", full: "confide to", mn: "..д нууцаа аминчлан ярих", sentence: "She decided to ___ her sister that she was moving." },
-            { id: 58, base: "congratulations", prep: "on", full: "congratulations on", mn: "баяр хүргэх", sentence: "___ passing your driving test!" },
-            { id: 59, base: "consist", prep: "of", full: "consist of", mn: "бүрдэх", sentence: "Water molecules ___ hydrogen and oxygen." },
-            { id: 60, base: "covered", prep: "with", full: "covered with", mn: "бүрхэх", sentence: "In winter, the mountains are ___ white snow." },
-            { id: 61, base: "crash", prep: "into", full: "crash into", mn: "..ыг мөргөх", sentence: "The icy road caused the car to ___ a tree." },
-            { id: 62, base: "crowd", prep: "with", full: "crowd with", mn: "бөөгнөрөх", sentence: "The streets always ___ tourists during the festival." },
-            { id: 63, base: "deal", prep: "with", full: "deal with", mn: "шийдвэрлэх, авч үзэх", sentence: "A good manager knows how to ___ difficult problems." },
-            { id: 64, base: "delight", prep: "in/with", full: "delight in/with", mn: "бахдал төрүүлэх", sentence: "Children ___ playing in the rain." },
-            { id: 65, base: "depend", prep: "on", full: "depend on", mn: "..аас хамаарах", sentence: "Our picnic plans ___ the weather forecast." },
-            { id: 66, base: "dismiss", prep: "from", full: "dismiss from", mn: "гаргах, явуулах", sentence: "The worker was ___ his job for breaking the rules." },
-            { id: 67, base: "expose", prep: "to", full: "expose to", mn: "ил гаргах, дэлгэх", sentence: "Do not ___ your skin ___ direct sunlight for too long." },
-            { id: 68, base: "fall in love", prep: "with", full: "fall in love with", mn: "дурлах", sentence: "It is easy to ___ this peaceful little town." },
-            { id: 69, base: "fill", prep: "with", full: "fill with", mn: "дүүргэх", sentence: "Please ___ the bottle ___ fresh water." },
-            { id: 70, base: "forced out", prep: "into", full: "forced out into", mn: "хүчээр тулгасан", sentence: "The stray dog was ___ the cold street." },
-            { id: 71, base: "forgive", prep: "for", full: "forgive for", mn: "..ийг уучлах", sentence: "I will never ___ him ___ lying to me." },
-            { id: 72, base: "get stuck", prep: "into", full: "get stuck into", mn: "суух, тээглэх", sentence: "Let's ___ this project and finish it today." },
-            { id: 73, base: "glanced", prep: "at", full: "glanced at", mn: "хяламхийх", sentence: "She quickly ___ her watch to check the time." },
-            { id: 74, base: "insist", prep: "on", full: "insist on", mn: "шахаж шаардах", sentence: "My aunt always ___ paying for dinner." },
-            { id: 75, base: "locate", prep: "at", full: "locate at", mn: "байрлах", sentence: "The new library will ___ the center of town." },
-            { id: 76, base: "prevent", prep: "from", full: "prevent from", mn: "сэргийлэх", sentence: "Seatbelts ___ passengers ___ getting seriously hurt." },
-            { id: 77, base: "recover", prep: "from", full: "recover from", mn: "сэргэх, илаарших", sentence: "It took him two weeks to ___ the flu." },
-            { id: 78, base: "rely", prep: "on", full: "rely on", mn: "найдах", sentence: "You can always ___ Sarah when you need help." },
-            { id: 79, base: "roll", prep: "up", full: "roll up", mn: "шамлах, хуйлах", sentence: "___ your sleeves before you start washing the dishes." },
-            { id: 80, base: "stare", prep: "at", full: "stare at", mn: "ширтэх", sentence: "It is rude to ___ strangers on the bus." },
-            { id: 81, base: "step", prep: "on", full: "step on", mn: "гишгэх", sentence: "Watch your step! Don't ___ the wet paint." },
-            { id: 82, base: "stroll", prep: "along", full: "stroll along", mn: "салхилах, зугаалах", sentence: "Couples love to ___ the beach at sunset." },
-            { id: 83, base: "stuck", prep: "in", full: "stuck in", mn: "гацах", sentence: "Sorry I'm late, I was ___ heavy traffic." },
-            { id: 84, base: "succeed", prep: "in", full: "succeed in", mn: "амжилт олох", sentence: "If you work hard, you will ___ achieving your goals." },
-            { id: 85, base: "take advantage", prep: "of", full: "take advantage of", mn: "жавших, ашиглах", sentence: "We should ___ the sunny weather and go hiking." },
-            { id: 86, base: "take part", prep: "in", full: "take part in", mn: "оролцох", sentence: "Over 200 students will ___ the science competition." },
-            { id: 87, base: "translate", prep: "into", full: "translate into", mn: "..руу орчуулах", sentence: "This famous novel has been ___ thirty languages." },
-            { id: 88, base: "trip", prep: "over", full: "trip over", mn: "бүдрэх", sentence: "Be careful not to ___ the cables on the floor." },
-            { id: 89, base: "walk", prep: "along", full: "walk along", mn: "алхах, салхилах", sentence: "We decided to ___ the river bank after dinner." },
-            { id: 90, base: "warn", prep: "against/about", full: "warn against/about", mn: "сануулах, сэргийлэх", sentence: "The sign is there to ___ drivers ___ icy roads." }
+            { id: 1, base: "accustomed", prep: "to", full: "accustomed to", mn: "дассан, сурсан", sentences: [
+                "She is ___ waking up early every morning.",
+                "He isn't ___ driving on the left side of the road yet.",
+                "We quickly became ___ the cold winter weather here."
+            ]},
+            { id: 2, base: "afraid", prep: "of", full: "afraid of", mn: "айх", sentences: [
+                "Many small children are ___ the dark.",
+                "Don't be ___ making mistakes when speaking English.",
+                "Is your dog ___ loud fireworks?"
+            ]},
+            { id: 3, base: "allergic", prep: "to", full: "allergic to", mn: "..д харшлах", sentences: [
+                "I can't eat peanuts because I am ___ them.",
+                "She is mildly ___ cat hair and dust.",
+                "Are you ___ any kind of seafood or medicine?"
+            ]},
+            { id: 4, base: "angry", prep: "with", full: "angry with", mn: "уурлах", sentences: [
+                "The teacher was ___ the students for being late.",
+                "Why are you so ___ me today?",
+                "My dad wasn't ___ us when we broke the window."
+            ]},
+            { id: 5, base: "associated", prep: "with", full: "associated with", mn: "хамтрах", sentences: [
+                "Smoking is closely ___ serious lung diseases.",
+                "High stress is often ___ poor sleep quality.",
+                "That brand is ___ luxury and high prices."
+            ]},
+            { id: 6, base: "aware", prep: "of", full: "aware of", mn: "мэдэх", sentences: [
+                "Are you ___ the risks involved in this project?",
+                "He wasn't ___ anyone standing behind him.",
+                "People are becoming more ___ environmental issues."
+            ]},
+            { id: 7, base: "care", prep: "about", full: "care about", mn: "санаа зовох", sentences: [
+                "Good friends truly ___ each other's happiness.",
+                "He doesn't seem to ___ what others think.",
+                "We deeply ___ the future of our planet."
+            ]},
+            { id: 8, base: "concerned", prep: "about", full: "concerned about", mn: "санаа зовних", sentences: [
+                "Parents are often ___ their children's safety.",
+                "Doctors are ___ the spread of the new flu.",
+                "I am a bit ___ your exam results."
+            ]},
+            { id: 9, base: "danger", prep: "of", full: "danger of", mn: "аюул", sentences: [
+                "The old building is in ___ collapsing.",
+                "There is a real ___ flooding after heavy rain.",
+                "Drivers must be warned about the ___ ice on the bridge."
+            ]},
+            { id: 10, base: "decorated", prep: "with", full: "decorated with", mn: "чимэглэх", sentences: [
+                "The room was ___ colorful balloons and flowers.",
+                "The cake is ___ fresh strawberries and cream.",
+                "They ___ the hall ___ lights for the festival."
+            ]},
+            { id: 11, base: "devoted", prep: "to", full: "devoted to", mn: "зориулах", sentences: [
+                "She is completely ___ her family and career.",
+                "He has ___ his whole life ___ scientific research.",
+                "They are ___ helping street animals."
+            ]},
+            { id: 12, base: "different", prep: "from", full: "different from", mn: "өөр", sentences: [
+                "Life in the countryside is very ___ life in the city.",
+                "This movie is quite ___ the book it came from.",
+                "Your answer is ___ mine."
+            ]},
+            { id: 13, base: "excited", prep: "about", full: "excited about", mn: "сэтгэл хөдлөх", sentences: [
+                "The kids are very ___ going to the zoo tomorrow.",
+                "Are you ___ your upcoming trip to Japan?",
+                "Everyone on the team is ___ the new game."
+            ]},
+            { id: 14, base: "familiar", prep: "to", full: "familiar to", mn: "ойр дотно", sentences: [
+                "His face looks very ___ me, but I forgot his name.",
+                "That song sounds ___ to almost everyone here.",
+                "This street is ___ me because I grew up nearby."
+            ]},
+            { id: 15, base: "famous", prep: "for", full: "famous for", mn: "алдартай", sentences: [
+                "France is ___ its delicious cheese and wine.",
+                "That small cafe is ___ its homemade pastries.",
+                "What is your hometown ___?"
+            ]},
+            { id: 16, base: "fed up", prep: "with", full: "fed up with", mn: "залхах", sentences: [
+                "I am ___ waiting for the bus in this cold weather.",
+                "She got ___ doing the same boring tasks every day.",
+                "Are you ___ this noisy computer?"
+            ]},
+            { id: 17, base: "fond", prep: "of", full: "fond of", mn: "дотно", sentences: [
+                "My grandmother is very ___ gardening.",
+                "I've always been ___ reading mystery novels.",
+                "He is quite ___ chocolate ice cream."
+            ]},
+            { id: 18, base: "generous", prep: "of", full: "generous of", mn: "өгөөмөр", sentences: [
+                "It was very ___ you to lend me your car.",
+                "How ___ them to donate so much money!",
+                "It is ___ her to share her notes with the class."
+            ]},
+            { id: 19, base: "good", prep: "at", full: "good at", mn: "сайн", sentences: [
+                "Bat is really ___ solving difficult math problems.",
+                "She is very ___ playing the piano and singing.",
+                "Are you ___ remembering people's birthdays?"
+            ]},
+            { id: 20, base: "instead", prep: "of", full: "instead of", mn: "оронд", sentences: [
+                "Let's drink green tea ___ coffee tonight.",
+                "We walked ___ taking a taxi because of traffic.",
+                "Try using olive oil ___ butter."
+            ]},
+            { id: 21, base: "interested", prep: "in", full: "interested in", mn: "сонирхох", sentences: [
+                "He has always been ___ learning foreign languages.",
+                "Are you ___ joining our coding club?",
+                "She isn't very ___ watching sports on TV."
+            ]},
+            { id: 22, base: "keen", prep: "on", full: "keen on", mn: "дуртай", sentences: [
+                "My brother is very ___ playing basketball.",
+                "I'm not really ___ waking up at 5 AM.",
+                "They seem very ___ starting the project right away."
+            ]},
+            { id: 23, base: "known", prep: "for", full: "known for", mn: "мэдэх", sentences: [
+                "This region is ___ its breathtaking mountain views.",
+                "He is widely ___ his honesty and hard work.",
+                "The artist is ___ painting surreal landscapes."
+            ]},
+            { id: 24, base: "notorious", prep: "for", full: "notorious for", mn: "алдартай", sentences: [
+                "The city is ___ its terrible traffic jams.",
+                "That mountain pass is ___ sudden snowstorms.",
+                "He became ___ breaking rules in school."
+            ]},
+            { id: 25, base: "proud", prep: "of", full: "proud of", mn: "бахархах", sentences: [
+                "We are extremely ___ your achievements.",
+                "She feels ___ finishing the marathon.",
+                "Your parents must be very ___ you."
+            ]},
+            { id: 26, base: "ready", prep: "for", full: "ready for", mn: "бэлэн", sentences: [
+                "Have you studied enough to be ___ the final exam?",
+                "Pack your bag; we'll be ___ to leave soon.",
+                "I'm not quite ___ a vacation yet."
+            ]},
+            { id: 27, base: "research", prep: "on", full: "research on", mn: "судалгаа", sentences: [
+                "Scientists are doing ___ climate change.",
+                "She published a paper based on her ___ sleep.",
+                "We need more ___ renewable energy."
+            ]},
+            { id: 28, base: "responsible", prep: "for", full: "responsible for", mn: "хариуцлагатай", sentences: [
+                "Who is ___ organizing the school event?",
+                "The IT team is ___ keeping the servers online.",
+                "Each of us is ___ our own actions."
+            ]},
+            { id: 29, base: "rude", prep: "to", full: "rude to", mn: "бүдүүлэг", sentences: [
+                "It is impolite to be ___ older people.",
+                "He shouldn't have been so ___ the waiter.",
+                "Don't be ___ guests when they visit."
+            ]},
+            { id: 30, base: "satisfied", prep: "with", full: "satisfied with", mn: "сэтгэл хангалуун", sentences: [
+                "The customer was not ___ the service.",
+                "Are you ___ your score on the practice test?",
+                "She seemed quite ___ the final result."
+            ]},
+            { id: 31, base: "scared", prep: "of", full: "scared of", mn: "айх", sentences: [
+                "She is ___ spiders and snakes.",
+                "Don't be ___ heights when crossing the bridge.",
+                "Even brave people can be ___ something."
+            ]},
+            { id: 32, base: "similar", prep: "to", full: "similar to", mn: "адил", sentences: [
+                "Your new jacket is very ___ mine.",
+                "This problem is ___ the one we solved yesterday.",
+                "Their accents are quite ___ each other's."
+            ]},
+            { id: 33, base: "suffer", prep: "from", full: "suffer from", mn: "зовох, шаналах", sentences: [
+                "Many people ___ headaches when they are stressed.",
+                "He has ___ allergies since childhood.",
+                "Too many workers ___ burnout."
+            ]},
+            { id: 34, base: "well-known", prep: "for", full: "well-known for", mn: "алдартай", sentences: [
+                "She is ___ her charity work around the world.",
+                "This restaurant is ___ its spicy noodles.",
+                "He is ___ his quick wit."
+            ]},
+            { id: 35, base: "worried", prep: "about", full: "worried about", mn: "санаа зовних", sentences: [
+                "Don't be ___ the test; you will do great.",
+                "I'm ___ missing the last train home.",
+                "Why are you looking so ___ the future?"
+            ]},
+            { id: 36, base: "in charge", prep: "of", full: "in charge of", mn: "хариуцах", sentences: [
+                "Mr. Bold is ___ the sales department.",
+                "Who is ___ the music playlist tonight?",
+                "She was put ___ planning the trip."
+            ]},
+            { id: 37, base: "in", prep: "danger", full: "in danger", mn: "аюул", sentences: [
+                "Many wild animals are ___ of extinction.",
+                "The hiker was ___ until rescue arrived.",
+                "Don't put your data ___ by using weak passwords."
+            ]},
+            { id: 38, base: "on", prep: "business", full: "on business", mn: "ажлаар", sentences: [
+                "My father traveled to Tokyo ___ last week.",
+                "She is away ___ for three days.",
+                "Are you visiting Seoul for pleasure or ___?"
+            ]},
+            { id: 39, base: "on", prep: "fire", full: "on fire", mn: "түймэрт", sentences: [
+                "Call the firefighters! The warehouse is ___!",
+                "Our team is ___ today — we haven't missed a shot!",
+                "The trash bin caught ___ near the alley."
+            ]},
+            { id: 40, base: "on", prep: "foot", full: "on foot", mn: "хөлөөр", sentences: [
+                "The school is close, so I usually go there ___.",
+                "We explored the old town ___.",
+                "Cars aren't allowed here; you must go ___."
+            ]},
+            { id: 41, base: "on", prep: "patrol", full: "on patrol", mn: "эргүүл", sentences: [
+                "Police officers are ___ in the neighborhood tonight.",
+                "The security guard goes ___ every two hours.",
+                "Two units were ___ near the station."
+            ]},
+            { id: 42, base: "on", prep: "purpose", full: "on purpose", mn: "зориуд", sentences: [
+                "I didn't break the glass ___; it was an accident.",
+                "Did you ignore my message ___?",
+                "He left his umbrella behind ___."
+            ]},
+            { id: 43, base: "absorbed", prep: "in", full: "absorbed in", mn: "татагдах, салахаа байх", sentences: [
+                "He was so ___ his book that he didn't hear me.",
+                "She became deeply ___ coding the app.",
+                "They were completely ___ their conversation."
+            ]},
+            { id: 44, base: "accuse", prep: "of", full: "accuse of", mn: "буруутгах", sentences: [
+                "They tried to ___ him ___ stealing the money.",
+                "Nobody should ___ anyone ___ cheating without proof.",
+                "She was falsely ___ lying."
+            ]},
+            { id: 45, base: "advertised", prep: "for", full: "advertised for", mn: "сурталчлах", sentences: [
+                "The company ___ a new software engineer.",
+                "They ___ a part-time assistant online.",
+                "Have you seen the job they ___?"
+            ]},
+            { id: 46, base: "agree", prep: "with", full: "agree with", mn: "зөвшөөрөх, санал нийлэх", sentences: [
+                "I completely ___ your opinion on this matter.",
+                "Do you ___ what the speaker said?",
+                "Spicy food doesn't always ___ my stomach."
+            ]},
+            { id: 47, base: "apologized", prep: "for", full: "apologized for", mn: "уучлах гуйх, хүлцэл өчих", sentences: [
+                "He ___ arriving late to the meeting.",
+                "She ___ the confusion earlier.",
+                "They ___ not replying sooner."
+            ]},
+            { id: 48, base: "apply", prep: "for", full: "apply for", mn: "хүсэлт гаргах", sentences: [
+                "You should ___ that scholarship before the deadline.",
+                "How many jobs did you ___ this month?",
+                "Anyone can ___ a visa online."
+            ]},
+            { id: 49, base: "approve", prep: "of", full: "approve of", mn: "батлах, сайшаах", sentences: [
+                "Her parents don't ___ her staying out late.",
+                "Do you ___ the new design changes?",
+                "The board didn't ___ the budget."
+            ]},
+            { id: 50, base: "argue", prep: "with", full: "argue with", mn: "маргах", sentences: [
+                "It is pointless to ___ someone who never listens.",
+                "Don't ___ the referee's decision.",
+                "We used to ___ small things all the time."
+            ]},
+            { id: 51, base: "blame", prep: "for", full: "blame for", mn: "буруушаах", sentences: [
+                "Don't ___ me ___ your own mistakes.",
+                "Who is to ___ this delay?",
+                "He ___ the bad weather ___ ruining the trip."
+            ]},
+            { id: 52, base: "build away", prep: "from", full: "build away from", mn: "..аас хол барих", sentences: [
+                "Houses should be ___ the river to avoid floods.",
+                "They decided to ___ the factory ___ residential areas.",
+                "Keep the camp ___ the cliff edge."
+            ]},
+            { id: 53, base: "communicate", prep: "with", full: "communicate with", mn: "харилцах", sentences: [
+                "We use email to ___ our international partners.",
+                "Animals ___ each other in many ways.",
+                "It's hard to ___ when the signal is weak."
+            ]},
+            { id: 54, base: "complain", prep: "to", full: "complain to", mn: "гомдоллох", sentences: [
+                "If the food is cold, you should ___ the waiter.",
+                "Neighbors often ___ the manager about noise.",
+                "Stop ___ me and fix the bug!"
+            ]},
+            { id: 55, base: "concentrate", prep: "with/on", full: "concentrate with/on", mn: "төвлөрөх", sentences: [
+                "Turn off the TV so I can ___ my homework.",
+                "It's hard to ___ studying when it's noisy.",
+                "Try to ___ one task at a time."
+            ]},
+            { id: 56, base: "confide", prep: "in", full: "confide in", mn: "..д итгэх", sentences: [
+                "It is important to have a friend you can ___.",
+                "She likes to ___ her older brother.",
+                "He rarely ___ anyone about his worries."
+            ]},
+            { id: 57, base: "confide", prep: "to", full: "confide to", mn: "..д нууцаа аминчлан ярих", sentences: [
+                "She decided to ___ her sister that she was moving.",
+                "He ___ a close colleague that he was quitting.",
+                "Few people ___ others their deepest fears."
+            ]},
+            { id: 58, base: "congratulations", prep: "on", full: "congratulations on", mn: "баяр хүргэх", sentences: [
+                "___ passing your driving test!",
+                "Send my ___ them ___ their graduation.",
+                "___ winning first place!"
+            ]},
+            { id: 59, base: "consist", prep: "of", full: "consist of", mn: "бүрдэх", sentences: [
+                "Water molecules ___ hydrogen and oxygen.",
+                "The team ___ twelve players and a coach.",
+                "Her breakfast usually ___ toast and eggs."
+            ]},
+            { id: 60, base: "covered", prep: "with", full: "covered with", mn: "бүрхэх", sentences: [
+                "In winter, the mountains are ___ white snow.",
+                "The desk was ___ papers and books.",
+                "His shoes were ___ mud after the hike."
+            ]},
+            { id: 61, base: "crash", prep: "into", full: "crash into", mn: "..ыг мөргөх", sentences: [
+                "The icy road caused the car to ___ a tree.",
+                "A bird nearly ___ the glass window.",
+                "Be careful not to ___ parked bicycles."
+            ]},
+            { id: 62, base: "crowd", prep: "with", full: "crowd with", mn: "бөөгнөрөх", sentences: [
+                "The streets always ___ tourists during the festival.",
+                "Fans began to ___ the stadium gates early.",
+                "People ___ around the street performer."
+            ]},
+            { id: 63, base: "deal", prep: "with", full: "deal with", mn: "шийдвэрлэх, авч үзэх", sentences: [
+                "A good manager knows how to ___ difficult problems.",
+                "How do you ___ stress before exams?",
+                "This chapter ___ modern cybersecurity."
+            ]},
+            { id: 64, base: "delight", prep: "in/with", full: "delight in/with", mn: "бахдал төрүүлэх", sentences: [
+                "Children ___ playing in the rain.",
+                "She took great ___ proving them wrong.",
+                "The magician ___ the audience ___ clever tricks."
+            ]},
+            { id: 65, base: "depend", prep: "on", full: "depend on", mn: "..аас хамаарах", sentences: [
+                "Our picnic plans ___ the weather forecast.",
+                "Success often ___ consistency and patience.",
+                "You can ___ me whenever you need backup."
+            ]},
+            { id: 66, base: "dismiss", prep: "from", full: "dismiss from", mn: "гаргах, явуулах", sentences: [
+                "The worker was ___ his job for breaking the rules.",
+                "The judge ___ the case due to lack of evidence.",
+                "Students were ___ class early today."
+            ]},
+            { id: 67, base: "expose", prep: "to", full: "expose to", mn: "ил гаргах, дэлгэх", sentences: [
+                "Do not ___ your skin ___ direct sunlight for too long.",
+                "Traveling helps ___ kids ___ new cultures.",
+                "The metal was ___ harsh chemicals."
+            ]},
+            { id: 68, base: "fall in love", prep: "with", full: "fall in love with", mn: "дурлах", sentences: [
+                "It is easy to ___ this peaceful little town.",
+                "They ___ each other during university.",
+                "I ___ that song the first time I heard it."
+            ]},
+            { id: 69, base: "fill", prep: "with", full: "fill with", mn: "дүүргэх", sentences: [
+                "Please ___ the bottle ___ fresh water.",
+                "The room was ___ excitement and laughter.",
+                "She ___ the cup ___ hot tea."
+            ]},
+            { id: 70, base: "forced out", prep: "into", full: "forced out into", mn: "хүчээр тулгасан", sentences: [
+                "The stray dog was ___ the cold street.",
+                "Small shops were ___ competition by big malls.",
+                "They felt ___ making a quick decision."
+            ]},
+            { id: 71, base: "forgive", prep: "for", full: "forgive for", mn: "..ийг уучлах", sentences: [
+                "I will never ___ him ___ lying to me.",
+                "Please ___ me ___ forgetting your birthday.",
+                "It takes time to ___ someone."
+            ]},
+            { id: 72, base: "get stuck", prep: "into", full: "get stuck into", mn: "суух, тээглэх", sentences: [
+                "Let's ___ this project and finish it today.",
+                "Once he ___ a game, he plays for hours.",
+                "She ___ cleaning her room right after lunch."
+            ]},
+            { id: 73, base: "glanced", prep: "at", full: "glanced at", mn: "хяламхийх", sentences: [
+                "She quickly ___ her watch to check the time.",
+                "He ___ the message without replying.",
+                "I only ___ the headlines this morning."
+            ]},
+            { id: 74, base: "insist", prep: "on", full: "insist on", mn: "шахаж шаардах", sentences: [
+                "My aunt always ___ paying for dinner.",
+                "He ___ checking the code twice before deploying.",
+                "Why do you ___ doing it the hard way?"
+            ]},
+            { id: 75, base: "locate", prep: "at", full: "locate at", mn: "байрлах", sentences: [
+                "The new library will ___ the center of town.",
+                "Our office is ___ 24 Main Street.",
+                "The sensor is ___ the rear bumper."
+            ]},
+            { id: 76, base: "prevent", prep: "from", full: "prevent from", mn: "сэргийлэх", sentences: [
+                "Seatbelts ___ passengers ___ getting seriously hurt.",
+                "Two-factor authentication helps ___ account theft.",
+                "Rain couldn't ___ us ___ having fun."
+            ]},
+            { id: 77, base: "recover", prep: "from", full: "recover from", mn: "сэргэх, илаарших", sentences: [
+                "It took him two weeks to ___ the flu.",
+                "The economy is slowly ___ the crisis.",
+                "She ___ the shock after a few minutes."
+            ]},
+            { id: 78, base: "rely", prep: "on", full: "rely on", mn: "найдах", sentences: [
+                "You can always ___ Sarah when you need help.",
+                "Don't ___ luck alone; prepare well.",
+                "We ___ solar power during winter trips."
+            ]},
+            { id: 79, base: "roll", prep: "up", full: "roll up", mn: "шамлах, хуйлах", sentences: [
+                "___ your sleeves before you start washing the dishes.",
+                "He ___ the map and put it in his bag.",
+                "Let's ___ our sleeves and get to work."
+            ]},
+            { id: 80, base: "stare", prep: "at", full: "stare at", mn: "ширтэх", sentences: [
+                "It is rude to ___ strangers on the bus.",
+                "Stop ___ your phone screen in the dark!",
+                "She ___ the stars quietly all night."
+            ]},
+            { id: 81, base: "step", prep: "on", full: "step on", mn: "гишгэх", sentences: [
+                "Watch your step! Don't ___ the wet paint.",
+                "Be careful not to ___ broken glass.",
+                "He accidentally ___ my foot in the crowd."
+            ]},
+            { id: 82, base: "stroll", prep: "along", full: "stroll along", mn: "салхилах, зугаалах", sentences: [
+                "Couples love to ___ the beach at sunset.",
+                "We took a slow ___ the river path.",
+                "They enjoy ___ the quiet park in the morning."
+            ]},
+            { id: 83, base: "stuck", prep: "in", full: "stuck in", mn: "гацах", sentences: [
+                "Sorry I'm late, I was ___ heavy traffic.",
+                "My key got ___ the lock again.",
+                "I feel ___ this difficult level."
+            ]},
+            { id: 84, base: "succeed", prep: "in", full: "succeed in", mn: "амжилт олох", sentences: [
+                "If you work hard, you will ___ achieving your goals.",
+                "She ___ passing the tough entrance exam.",
+                "Did they ___ solving the puzzle?"
+            ]},
+            { id: 85, base: "take advantage", prep: "of", full: "take advantage of", mn: "жавших, ашиглах", sentences: [
+                "We should ___ the sunny weather and go hiking.",
+                "Don't miss the chance to ___ free study resources.",
+                "They ___ the discount before it expired."
+            ]},
+            { id: 86, base: "take part", prep: "in", full: "take part in", mn: "оролцох", sentences: [
+                "Over 200 students will ___ the science competition.",
+                "Are you going to ___ the weekend tournament?",
+                "Everyone was invited to ___ the discussion."
+            ]},
+            { id: 87, base: "translate", prep: "into", full: "translate into", mn: "..руу орчуулах", sentences: [
+                "This famous novel has been ___ thirty languages.",
+                "Can you ___ this sentence ___ English?",
+                "The poem was ___ Japanese last year."
+            ]},
+            { id: 88, base: "trip", prep: "over", full: "trip over", mn: "бүдрэх", sentences: [
+                "Be careful not to ___ the cables on the floor.",
+                "He almost ___ a loose stone on the trail.",
+                "Watch out so you don't ___ the step."
+            ]},
+            { id: 89, base: "walk", prep: "along", full: "walk along", mn: "алхах, салхилах", sentences: [
+                "We decided to ___ the river bank after dinner.",
+                "Let's ___ the shore and get some fresh air.",
+                "They ___ the main street looking for a cafe."
+            ]},
+            { id: 90, base: "warn", prep: "against/about", full: "warn against/about", mn: "сануулах, сэргийлэх", sentences: [
+                "The sign is there to ___ drivers ___ icy roads.",
+                "Experts ___ clicking unknown links.",
+                "The teacher ___ us ___ rushing through the test."
+            ]}
         ];
 
-        // --- WEB AUDIO SYNTHESIZER (Дууны эффектүүд) ---
+        // --- WEB AUDIO SYNTHESIZER ---
         let soundEnabled = true;
         let audioCtx = null;
 
@@ -340,9 +705,9 @@
                 } 
                 else if (type === 'correct') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(523.25, now); // C5
-                    osc.frequency.setValueAtTime(659.25, now + 0.07); // E5
-                    osc.frequency.setValueAtTime(783.99, now + 0.14); // G5
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.07);
+                    osc.frequency.setValueAtTime(783.99, now + 0.14);
                     gain.gain.setValueAtTime(0.1, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
                     osc.start(now);
@@ -432,8 +797,25 @@
         let sessionXP = 0;
         let answered = false;
         let isAnimatingCard = false;
+        let currentFcSentenceIdx = 0;
+        let lastSentenceByWord = {};
 
         const allPreps = [...new Set(vocabulary.map(v => v.prep))];
+
+        // Нэг үгийн өгүүлбэрүүдийг дараалан давтахгүйгээр санамсаргүй сонгох функц
+        function pickRandomSentence(item) {
+            const list = item.sentences;
+            if (!list || list.length === 0) return "";
+            if (list.length === 1) return list[0];
+
+            let candidates = list
+                .map((text, idx) => ({ text, idx }))
+                .filter(entry => entry.idx !== lastSentenceByWord[item.id]);
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            lastSentenceByWord[item.id] = chosen.idx;
+            return chosen.text;
+        }
 
         function getRankName(xp) {
             if (xp >= 2500) return "👑 Preposition God";
@@ -546,6 +928,11 @@
             stampDontKnow.style.opacity = 0;
         }
 
+        function updateFlashcardSentenceDisplay(item) {
+            const sentTemplate = item.sentences[currentFcSentenceIdx];
+            document.getElementById('fc-example').textContent = `"${sentTemplate.replace('___', item.full)}"`;
+        }
+
         function loadFlashcard() {
             resetStamps();
             cardEl.style.transition = 'none';
@@ -554,18 +941,30 @@
             cardEl.classList.remove('is-flipped');
             
             const item = sessionQueue[currentIndex];
+            currentFcSentenceIdx = Math.floor(Math.random() * item.sentences.length);
+            lastSentenceByWord[item.id] = currentFcSentenceIdx;
+
             document.getElementById('fc-counter').textContent = `${currentIndex + 1} / ${sessionQueue.length}`;
             document.getElementById('fc-progress-fill').style.width = `${((currentIndex) / sessionQueue.length) * 100}%`;
             
             document.getElementById('fc-word').textContent = item.full;
-            document.getElementById('fc-index-tag').textContent = `#${String(item.id).padStart(2, '0')}`;
+            document.getElementById('fc-index-tag').textContent = `#${String(item.id).padStart(2, '0')} • ${item.sentences.length} өгүүлбэр`;
             document.getElementById('fc-meaning').textContent = item.mn;
-            document.getElementById('fc-example').textContent = `"${item.sentence.replace('___', item.full)}"`;
+            updateFlashcardSentenceDisplay(item);
 
             setTimeout(() => {
                 cardEl.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease';
                 isAnimatingCard = false;
             }, 30);
+        }
+
+        function cycleFlashcardExample(event) {
+            if (event) event.stopPropagation();
+            playTone('flip');
+            const item = sessionQueue[currentIndex];
+            currentFcSentenceIdx = (currentFcSentenceIdx + 1) % item.sentences.length;
+            lastSentenceByWord[item.id] = currentFcSentenceIdx;
+            updateFlashcardSentenceDisplay(item);
         }
 
         function flipCard() {
@@ -581,9 +980,10 @@
             
             window.speechSynthesis.cancel();
             const item = sessionQueue[currentIndex];
+            const activeSentence = item.sentences[currentFcSentenceIdx] || item.sentences[0];
             const textToSpeak = type === 'word' 
                 ? item.full.replace('/', ' or ') 
-                : item.sentence.replace('___', item.full.split('/')[0]);
+                : activeSentence.replace('___', item.full.split('/')[0]);
 
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'en-US';
@@ -643,7 +1043,7 @@
         let startX = 0, currentX = 0, isDragging = false;
 
         sceneEl.addEventListener('pointerdown', (e) => {
-            if (isAnimatingCard || e.target.closest('.audio-btn')) return;
+            if (isAnimatingCard || e.target.closest('.audio-btn') || e.target.closest('.mini-cycle-btn')) return;
             startX = e.clientX;
             currentX = 0;
             isDragging = true;
@@ -735,7 +1135,8 @@
                 distractors = shuffle(pool).slice(0, 3);
             } 
             else if (currentMode === 'sentence') {
-                document.getElementById('question-text').textContent = currentItem.sentence;
+                const chosenSentence = pickRandomSentence(currentItem);
+                document.getElementById('question-text').textContent = chosenSentence;
                 document.getElementById('question-hint').textContent = "Өгүүлбэрийн утгад тохирох хэллэгийг сонгоно уу";
                 correctAnswer = currentItem.full;
 
@@ -920,6 +1321,7 @@
                 const status = progressData[item.id] || 0;
                 const badgeClass = status === 2 ? 'st-mastered' : (status === 1 ? 'st-learning' : 'st-new');
                 const badgeText = status === 2 ? 'Цээжилсэн' : (status === 1 ? 'Давтах' : 'Шинэ');
+                const sampleSentence = item.sentences[0].replace('___', `<b>${item.full}</b>`);
 
                 const row = document.createElement('div');
                 row.className = 'dict-item';
@@ -935,7 +1337,7 @@
                             <button class="mini-audio" onclick="speakTextDirect('${item.full}')">🔊</button>
                         </div>
                     </div>
-                    <div class="dict-ex">${item.sentence.replace('___', `<b>${item.full}</b>`)}</div>
+                    <div class="dict-ex">${sampleSentence}</div>
                 `;
                 listEl.appendChild(row);
             });
